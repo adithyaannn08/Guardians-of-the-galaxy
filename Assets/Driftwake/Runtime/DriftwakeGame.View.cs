@@ -142,6 +142,7 @@ namespace Driftwake
             speaker = gameObject.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
             for (int i = 0; i < sounds.Length; i++) sounds[i] = MakeEffect(i);
+            PrepareAudio();
         }
 
         void AftDeckPart(string name,Vector3 position,Vector3 size,Material material)
@@ -263,7 +264,7 @@ namespace Driftwake
         void EffectClientRpc(int kind,Vector3 position)
         {
             if (kind == 1) shake = .35f;
-            speaker.PlayOneShot(sounds[kind],kind == 0 ? .16f : .32f);
+            PlayGameEffect(kind);
             var ps = bursts[nextBurst++ % bursts.Length];
             ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             ps.transform.position = position;
@@ -277,6 +278,7 @@ namespace Driftwake
         void Present()
         {
             bool flying = IsSpawned && phase.Value != 0;
+            UpdateGameAudio();
             if (IsSpawned && phase.Value == 0) pause = false;
             float blend = 1 - Mathf.Exp(-Time.deltaTime * 28);
             smoothAttitude = Quaternion.Slerp(smoothAttitude,attitude.Value,blend);
@@ -359,6 +361,7 @@ namespace Driftwake
                 ps.Play();
             }
             foreach (var light in engineLights) if (light) light.intensity = .35f + driveGlow.Value * 5.4f;
+            UpdateEmergencyLights();
             if (engineVolumes != null)
             {
                 engineVolumeBlock ??= new MaterialPropertyBlock();

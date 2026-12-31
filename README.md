@@ -6,6 +6,12 @@ A four-role co-op survival game for Windows and Unity. The crew flies one ship t
 
 Crimson ships close to the aft hull and fire rapidly. Gold ships zigzag in X, Y, and Z while attacking. Emerald ships arrive in four-ship formations when a wave has room. Waves contain 1–10 ships and the next wave arrives after the previous one is defeated. Draxx fires rearward while attached to the hull by a rope; the old walkway over the boosters is gone. The game uses the repository's procedural galaxy sky and 12 deep-brown background rocks. MicroAVL lights add volume to the engine glow and cabin fixtures. The HUD shows wave and kill counts, and the loss screen shows time, kills, and repairs.
 
+## Audio and hull warning
+
+The supplied audio files are in `Assets/Driftwake/Resources/DriftwakeAudio`. The menu and flight themes play in their respective states. During flight, hull below 20% switches to the warning track and pulses red cabin lights. At 20% or above, the normal theme resumes and the warning lights turn off. The game over track plays on loss.
+
+Gunfire, reload, impacts, enemy fire, ship ambience, fires, and electrical faults use the supplied effects. Build Windows with **Driftwake > Build Windows Player**.
+
 ## Cockpit mouse look
 
 From either cockpit seat, move the mouse to look around. Press **C** to look straight ahead again. Press **Esc** to open the menu and release the cursor. Mouse look stays local to your camera and leaves the pilot and navigator flight controls unchanged.
