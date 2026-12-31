@@ -108,7 +108,8 @@ namespace Driftwake
                 if (clock >= enemyShotAt[i] && enemy.position.z > -72 && enemy.position.z < -8)
                 {
                     FireEnemyShot(enemy.position + direction * 3,direction);
-                    enemyShotAt[i] = clock + (enemy.kind == 1 ? 1.8f : enemy.kind == 2 ? 3.6f : 2.7f)
+                    float pressure = difficulty == 0 ? 1.35f : difficulty == 2 ? .76f : 1;
+                    enemyShotAt[i] = clock + (enemy.kind == 1 ? 1.8f : enemy.kind == 2 ? 3.6f : 2.7f) * pressure
                         + UnityEngine.Random.Range(-.25f,.35f);
                 }
             }

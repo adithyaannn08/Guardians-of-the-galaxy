@@ -1,5 +1,13 @@
 # Driftwake
 
+## v0.5
+
+The asteroid chase preview plays before the menu. Select **← Skip** or let it finish to fade into the menu. **Multiplayer** opens the Relay host and join options.
+
+In solo practice choose Easy, Normal or Hard and a role. Difficulty changes crew reaction times, accuracy and incoming pressure. The other stations use automated controls. Pilot uses Raccony, Navigator uses Jackety, Draxx uses Baldy and Sprout uses Woody.
+
+Draxx uses mouse look and camera relative movement inside the cabin. Outside, mouse movement rotates the view around the ship. Cabin collision checks include the small repairer’s height and overhead obstacles. Enemy shots hit the ship hull and can cause interior faults.
+
 ## v0.4 controls and characters
 
 Select **Solo practice**, then choose Pilot, Navigator, Draxx or Sprout. Press **Tab** during solo flight to switch roles. Pilot and Navigator controls appear on their HUDs. Draxx can turn through a full circle with the mouse. Sprout sees the four keys for a nearby electrical fault and the current key is highlighted.

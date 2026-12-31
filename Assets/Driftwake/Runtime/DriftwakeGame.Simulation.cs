@@ -80,6 +80,7 @@ namespace Driftwake
             clock = snapshot = throttle = boostTime = boostCooldown = shotCooldown = heat = reload = jump = repairProgress = 0;
             nextHazard = .12f; nextFault = 11; hazardCount = 0; throttle = .32f;
             ammo = 18; activeRepair = -1; wireIndex = 0;
+            ResetCrewAI();
             rotation = Quaternion.identity; flightVelocity = Vector3.forward * CruiseSpeed(); gunAim = Vector2.zero;
             sprout = SproutHome; gun = GunHome;
             sproutFacing.Value = Quaternion.identity;
@@ -140,12 +141,36 @@ namespace Driftwake
             {
                 Vector2 delta = m.delta.ReadValue();
                 if (cockpitView) ApplyCockpitMouseDelta(role,delta);
+                else if (role == 2 && gunInside.Value)
+                {
+                    draxxTargetYaw = Mathf.Repeat(draxxTargetYaw + delta.x * .42f,360);
+                    draxxTargetPitch = Mathf.Clamp(draxxTargetPitch - delta.y * .38f,-66,66);
+                }
                 else if (role == 3)
                 {
                     sproutViewYaw = Mathf.Repeat(sproutViewYaw + delta.x * .42f,360);
                     sproutViewPitch = Mathf.Clamp(sproutViewPitch - delta.y * .38f,-66,66);
                 }
                 else lookSum += delta * .0045f;
+            }
+            bool insideDraxx = role == 2 && gunInside.Value;
+            if (insideDraxx && !draxxWasInside)
+            {
+                draxxYaw = draxxTargetYaw = gunFacing.Value.eulerAngles.y;
+                draxxPitch = draxxTargetPitch = 0;
+                lookSum = Vector2.zero;
+            }
+            if (insideDraxx)
+            {
+                float blend = 1-Mathf.Exp(-22*Time.unscaledDeltaTime);
+                draxxYaw = Mathf.LerpAngle(draxxYaw,draxxTargetYaw,blend);
+                draxxPitch = Mathf.Lerp(draxxPitch,draxxTargetPitch,blend);
+            }
+            draxxWasInside = insideDraxx;
+            if (insideDraxx)
+            {
+                Vector3 localMove = Quaternion.Euler(0,draxxYaw,0) * new Vector3(move.x,0,move.y);
+                move = new Vector2(localMove.x,localMove.z);
             }
             if (role == 3)
             {
@@ -218,17 +243,7 @@ namespace Driftwake
         void TickFlight(float dt)
         {
             Command pilot = InputFor(0), navigator = InputFor(1);
-            float timeToImpact = Threat(out Vector2 escape);
-            if (Automated(0))
-            {
-                pilot.throttle = throttle < .33f ? .65f : 0f;
-                pilot.move.x = timeToImpact < 1.45f ? escape.x : 0;
-            }
-            if (Automated(1))
-            {
-                navigator.throttle = throttle > .62f ? .6f : 0f;
-                navigator.move.y = timeToImpact < 1.45f ? escape.y : 0;
-            }
+            PilotBots(ref pilot,ref navigator);
             throttle = Mathf.Clamp01(throttle + (pilot.throttle - navigator.throttle) * dt * .58f);
             boostCooldown = Mathf.Max(0,boostCooldown - dt);
             boostTime = Mathf.Max(0,boostTime - dt);
@@ -252,7 +267,8 @@ namespace Driftwake
                 {
                     if (states[i].kind != 0) continue;
                     SpawnHazard(i);
-                    nextHazard = clock + Mathf.Lerp(1.65f,.86f,Mathf.Clamp01(clock/80)) - throttle*.22f;
+                    float pressure = difficulty == 0 ? 1.22f : difficulty == 2 ? .78f : 1;
+                    nextHazard = clock + (Mathf.Lerp(1.25f,.65f,Mathf.Clamp01(clock/80)) - throttle*.18f) * pressure;
                     break;
                 }
             }
@@ -292,12 +308,13 @@ namespace Driftwake
             float side = pattern is 0 or 2 ? -1f : 1f;
             bool vertical = pattern >= 2;
             float rockSpeed = UnityEngine.Random.Range(34f,45f);
-            float range = Mathf.Clamp((CruiseSpeed()+rockSpeed)*1.85f,112f,220f);
+            const float approachTime = 1.55f;
+            float range = Mathf.Clamp((CruiseSpeed()+rockSpeed)*approachTime,95f,210f);
             Vector3 destination = vertical
                 ? new Vector3(UnityEngine.Random.Range(-1.4f,1.4f),side*1.65f,0)
                 : new Vector3(side*3.1f,UnityEngine.Random.Range(-.7f,.7f),0);
             Vector3 spawn = destination + new Vector3(side*(vertical ? 4 : 11),side*(vertical ? 7 : 2),range);
-            Vector3 drift = (destination - new Vector3(spawn.x,spawn.y,0)) / 1.85f;
+            Vector3 drift = (destination - new Vector3(spawn.x,spawn.y,0)) / approachTime;
             velocities[slot] = new Vector3(drift.x,drift.y,-rockSpeed);
             states[slot] = new Body { kind = 1, p = spawn, size = size, q = UnityEngine.Random.rotation };
         }

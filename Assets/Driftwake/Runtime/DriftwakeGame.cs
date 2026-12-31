@@ -48,6 +48,7 @@ namespace Driftwake
             net.ConnectionApprovalCallback += Approve;
             net.OnClientDisconnectCallback += Disconnected;
             PreparePresentation();
+            PrepareIntro();
         }
 
         async Task Connect(bool host, bool relay, bool practice = false, int practiceRole = 0)
@@ -60,6 +61,7 @@ namespace Driftwake
             }
             busy = true;
             solo = practice;
+            if (!practice) difficulty = 1;
             localSoloRole = Mathf.Clamp(practiceRole,0,3);
             connectionStatus = "Connecting…";
             hostedCode = "";
@@ -139,6 +141,7 @@ namespace Driftwake
 
         public override void OnDestroy()
         {
+            ReleaseIntro();
             if (net != null)
             {
                 net.ConnectionApprovalCallback -= Approve;
@@ -230,6 +233,7 @@ namespace Driftwake
 
         void Update()
         {
+            UpdateIntro();
             if (net.IsClient && !net.IsConnectedClient && !net.IsServer && Time.realtimeSinceStartup > connectionDeadline)
             {
                 net.Shutdown();

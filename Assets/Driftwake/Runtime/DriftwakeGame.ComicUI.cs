@@ -123,9 +123,16 @@ namespace Driftwake
             }
             var old=GUI.matrix;
             GUI.matrix=Matrix4x4.Scale(new Vector3(Screen.width/1600f,Screen.height/900f,1));
+            if (introActive)
+            {
+                DrawIntro();
+                GUI.matrix=old;
+                return;
+            }
             if (!IsSpawned || phase.Value == 0 || phase.Value == 2 || pause || LocalRole < 0)
                 ComicMenu();
             else ComicHud();
+            DrawIntroReveal();
             GUI.matrix=old;
         }
         void ComicMenu()
@@ -163,14 +170,18 @@ namespace Driftwake
                 {
                     ComicText(new Rect(95,258,550,40),"CHOOSE YOUR SOLO ROLE",Ink.body,Color.white);
                     for (int i = 0; i < 4; i++)
-                        if (ComicButton(new Rect(75,310+i*85,620,76),Roles[i],true))
+                        if (ComicButton(new Rect(75,310+i*74,620,67),Roles[i],true))
                         { soloPicker=false; _=Connect(true,false,true,i); }
-                    if (ComicButton(new Rect(75,660,620,65),"BACK")) soloPicker=false;
+                    ComicText(new Rect(95,612,550,36),"AI DIFFICULTY",Ink.small,Color.white);
+                    for (int i = 0; i < 3; i++)
+                        if (ComicButton(new Rect(75+i*208,650,200,60),DifficultyNames[i],difficulty == i))
+                            difficulty=i;
+                    if (ComicButton(new Rect(75,722,620,60),"BACK")) soloPicker=false;
                     return;
                 }
                 if(ComicButton(new Rect(75,268,620,82),"SOLO PRACTICE",true)) soloPicker=true;
                 if(ComicButton(new Rect(75,360,300,62),"LAN")) connectionTab=0;
-                if(ComicButton(new Rect(390,360,305,62),"RELAY")) connectionTab=1;
+                if(ComicButton(new Rect(390,360,305,62),"MULTIPLAYER")) connectionTab=1;
                 Plate(new Rect(75,432,620,205),Ink.dark);
                 if(connectionTab==0)
                 {

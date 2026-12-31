@@ -10,6 +10,7 @@ namespace Driftwake
         void TickCombat(float dt)
         {
             Command cmd = InputFor(2);
+            if (Automated(2)) cmd = GunBot(dt);
             gunFiring.Value = !interiorGun && (cmd.held & Fire) != 0 && reload <= 0 && !overheat && ammo > 0;
             if (Automated(2) && interiorGun) { interiorGun = false; gun = GunHome; }
             if (interiorGun)
@@ -171,15 +172,31 @@ namespace Driftwake
                 if ((sprout.z < -.9f) != (target.z < -.9f) && Mathf.Abs(sprout.x) < .9f)
                     target = new Vector3(FaultSites[nearest].x >= 0 ? 1.1f : -1.1f,0,sprout.z);
                 if (Mathf.Abs(sprout.z + 1.55f) < .46f && Mathf.Abs(sprout.x) < .9f) target.z = sprout.z + direction;
-                command.move = nearestDistance < .68f ? Vector2.zero :
-                    Vector2.ClampMagnitude(new Vector2(target.x - sprout.x,target.z - sprout.z) * 2,1);
-                command.held = Repair;
+                if (botRepairSite != nearest)
+                {
+                    botRepairSite = nearest; botWireStep = 0;
+                    botWireAt = clock + BotDelay * 2;
+                    nextRepairThink = 0;
+                }
+                if (clock >= nextRepairThink)
+                {
+                    botRepairMove = nearestDistance < .68f ? Vector2.zero :
+                        Vector2.ClampMagnitude(new Vector2(target.x - sprout.x,target.z - sprout.z) * 2,1) * BotSkill;
+                    nextRepairThink = clock + BotDelay * .45f;
+                }
+                command.move = nearestDistance < .68f ? Vector2.zero : botRepairMove;
+                if (clock >= botWireAt) command.held = Repair;
             }
+            else if (Automated(3)) { botRepairSite = -1; botWireStep = 0; }
             if (command.move.sqrMagnitude > .01f) sproutFacing.Value = Quaternion.LookRotation(new Vector3(command.move.x,0,command.move.y));
             sprout = Walk(sprout,command.move,2.75f,dt,true);
             if ((command.pressed & Hop) != 0 && sprout.y <= .05f) jump = 2.65f;
             jump -= dt * 9;
-            sprout.y = Mathf.Clamp(sprout.y + jump * dt,.04f,.43f);
+            float nextHeight = Mathf.Clamp(sprout.y + jump * dt,.04f,.43f);
+            Vector3 feet = cabin.TransformPoint(new Vector3(sprout.x,nextHeight,sprout.z));
+            if (Physics.CheckCapsule(feet + Vector3.up*.17f,feet + Vector3.up*.36f,.15f,
+                1 << 8,QueryTriggerInteraction.Ignore)) jump = 0;
+            else sprout.y = nextHeight;
             if (sprout.y <= .04f) jump = 0;
 
             int site = nearestDistance <= 1.05f ? nearest : -1;
@@ -192,8 +209,12 @@ namespace Driftwake
             }
             else if (Automated(3))
             {
-                repairProgress += dt / 4;
-                if (repairProgress >= 1) FinishRepair(site);
+                if (clock >= botWireAt)
+                {
+                    botWireStep++;
+                    botWireAt = clock + BotDelay * 1.6f;
+                    if (botWireStep >= 4) { botWireStep = 0; FinishRepair(site); }
+                }
             }
             else if ((command.pressed & (WireLeft | WireRight)) != 0)
             {

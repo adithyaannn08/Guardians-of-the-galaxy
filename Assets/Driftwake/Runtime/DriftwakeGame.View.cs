@@ -25,6 +25,8 @@ namespace Driftwake
         readonly Vector2[] cockpitLook = new Vector2[2];
         readonly CrewMotion[] crewMotion = new CrewMotion[4];
         float sproutViewYaw, sproutViewPitch;
+        float draxxYaw, draxxPitch, draxxTargetYaw, draxxTargetPitch;
+        bool draxxWasInside;
         Light[] engineLights;
         MaterialPropertyBlock engineVolumeBlock;
         AudioSource speaker;
@@ -410,7 +412,7 @@ namespace Driftwake
             }
             else if (role >= 2)
             {
-                view = role == 3 ? Quaternion.Euler(sproutViewPitch,sproutViewYaw,0) : Quaternion.Euler(0,gunFacing.Value.eulerAngles.y,0);
+                view = role == 3 ? Quaternion.Euler(sproutViewPitch,sproutViewYaw,0) : Quaternion.Euler(draxxPitch,draxxYaw,0);
                 position = cabin.TransformPoint((role == 3 ? smoothSprout : smoothGun) + Vector3.up * (role == 3 ? .52f : 1.21f));
             }
             shake = Mathf.MoveTowards(shake,0,Time.deltaTime * 1.25f);

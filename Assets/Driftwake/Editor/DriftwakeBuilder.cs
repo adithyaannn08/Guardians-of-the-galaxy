@@ -479,7 +479,7 @@ namespace Driftwake.Editor
             var root = new GameObject(name);
             var slot = new GameObject("ModelSlot").transform;
             slot.SetParent(root.transform,false);
-            string[] models = { "woody", "jackety", "baldy", "raccony" };
+            string[] models = { "raccony", "jackety", "baldy", "woody" };
             var model = Model(models[role]);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(model,slot);
             var renderers = instance.GetComponentsInChildren<Renderer>(true);

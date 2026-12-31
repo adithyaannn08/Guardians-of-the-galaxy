@@ -69,7 +69,7 @@ namespace Driftwake
             if (!musicSource) return;
             int state = IsSpawned ? phase.Value : 0;
             bool critical = state == 1 && hullHealth.Value < 20;
-            AudioClip next = state == 2 ? gameoverClip : critical ? criticalClip :
+            AudioClip next = introActive ? null : state == 2 ? gameoverClip : critical ? criticalClip :
                 state == 1 ? themeClip : menuClip;
             if (next != currentMusic)
             {
