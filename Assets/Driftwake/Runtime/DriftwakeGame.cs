@@ -50,7 +50,7 @@ namespace Driftwake
             PreparePresentation();
         }
 
-        async Task Connect(bool host, bool relay, bool practice = false)
+        async Task Connect(bool host, bool relay, bool practice = false, int practiceRole = 0)
         {
             if (busy || net.IsListening) return;
             if (!ushort.TryParse(port, out ushort number) || number == 0)
@@ -60,7 +60,7 @@ namespace Driftwake
             }
             busy = true;
             solo = practice;
-            localSoloRole = 0;
+            localSoloRole = Mathf.Clamp(practiceRole,0,3);
             connectionStatus = "Connecting…";
             hostedCode = "";
             try

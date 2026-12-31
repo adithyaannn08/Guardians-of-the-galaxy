@@ -21,6 +21,20 @@ namespace Driftwake.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             AssetDatabase.Refresh();
+            foreach (string character in new[] { "baldy", "jackety", "raccony", "woody" })
+            {
+                var importer = AssetImporter.GetAtPath(Root + "/Models/" + character + ".glb");
+                if (!importer) throw new InvalidOperationException("Missing character: " + character);
+                var settingsObject = new SerializedObject(importer);
+                var animation = settingsObject.FindProperty("importSettings.animationMethod");
+                if (animation == null) throw new InvalidOperationException("glTFast animation settings unavailable.");
+                if (animation.intValue != 1)
+                {
+                    animation.intValue = 1;
+                    settingsObject.ApplyModifiedPropertiesWithoutUndo();
+                    importer.SaveAndReimport();
+                }
+            }
             var models = new[] { Model("milano"), Model("milano_interior") };
 
             if (!AssetDatabase.IsValidFolder(Generated)) AssetDatabase.CreateFolder(Root,"Generated");
@@ -145,6 +159,34 @@ namespace Driftwake.Editor
         public static void BuildScenesAndWindows()
         {
             BuildScenes();
+            BuildWindows();
+        }
+
+        [MenuItem("Driftwake/Validate Crew Animations")]
+        public static void ValidateCrewAnimations()
+        {
+            foreach (string role in DriftwakeGame.Roles)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Generated + "/" + role + ".prefab");
+                var animation = prefab ? prefab.GetComponentInChildren<Animation>(true) : null;
+                if (!animation) throw new InvalidOperationException("Missing animation component: " + role);
+                bool idle = false, walk = false, shoot = false;
+                foreach (AnimationState state in animation)
+                {
+                    string name = state.name.ToLowerInvariant();
+                    idle |= name.EndsWith("_idle");
+                    walk |= name.EndsWith("_walk");
+                    shoot |= name.EndsWith("_shoot");
+                }
+                if (!idle || !walk || !shoot)
+                    throw new InvalidOperationException("Missing animation clips: " + role);
+            }
+            Debug.Log("DRIFTWAKE_CREW_ANIMATIONS_PASS");
+        }
+
+        public static void ValidateAndBuildWindows()
+        {
+            ValidateCrewAnimations();
             BuildWindows();
         }
 
@@ -389,11 +431,14 @@ namespace Driftwake.Editor
             Box(parent,"Starboard wall",new(2.54f,1.1f,-1.7f),new(.24f,2.5f,10.1f));
             Box(parent,"Forward bulkhead",new(0,1.1f,3.05f),new(5.1f,2.5f,.24f));
             Box(parent,"Aft wall",new(0,1.1f,-6.28f),new(5.1f,2.5f,.24f));
+            Box(parent,"Cabin ceiling",new(0,2.45f,-1.7f),new(5.1f,.2f,10.1f));
             Box(parent,"Bulkhead port",new(-1.89f,1,-3.9f),new(1.1f,2,.24f));
             Box(parent,"Bulkhead starboard",new(1.89f,1,-3.9f),new(1.1f,2,.24f));
             Box(parent,"Tactical chair",new(0,.52f,-1.56f),new(.96f,1.05f,.92f));
             Box(parent,"Pilot chair",pilot.localPosition + new Vector3(0,0,-.14f),new(.76f,1.1f,.9f));
             Box(parent,"Navigator chair",navigator.localPosition + new Vector3(0,0,-.14f),new(.76f,1.1f,.9f));
+            Box(parent,"Pilot chair back",pilot.localPosition + new Vector3(0,.45f,-.48f),new(.76f,.9f,.16f));
+            Box(parent,"Navigator chair back",navigator.localPosition + new Vector3(0,.45f,-.48f),new(.76f,.9f,.16f));
             foreach (float x in new[] {-1.83f,1.83f})
             {
                 var lintel = Box(parent,"Sprout service passage",new(x,.98f,-3.9f),new(1.1f,.4f,.62f));
@@ -434,16 +479,20 @@ namespace Driftwake.Editor
             var root = new GameObject(name);
             var slot = new GameObject("ModelSlot").transform;
             slot.SetParent(root.transform,false);
-            var suit = Material(name,color);
-            var visor = Material("Visor",new(.045f,.11f,.17f));
-            float height = role == 3 ? .56f : role == 2 ? 1.16f : .84f;
-            Part(PrimitiveType.Capsule,slot,"Pressure suit",new(0,height*.43f,0),new(height*.46f,height*.36f,height*.36f),suit);
-            Part(PrimitiveType.Sphere,slot,"Helmet",new(0,height*.82f,0),Vector3.one*height*.42f,suit);
-            Part(PrimitiveType.Sphere,slot,"Visor",new(0,height*.84f,height*.17f),new(height*.32f,height*.19f,height*.15f),visor);
-            Part(PrimitiveType.Cube,slot,role == 3 ? "Extinguisher" : "Life support",new(0,height*.45f,-height*.23f),
-                new(height*.27f,height*.43f,height*.19f),visor);
+            string[] models = { "woody", "jackety", "baldy", "raccony" };
+            var model = Model(models[role]);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model,slot);
+            var renderers = instance.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) throw new InvalidOperationException("Character has no renderers: " + name);
+            Bounds bounds = renderers[0].bounds;
+            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            float height = role == 3 ? .56f : 1.16f;
+            float scale = height / Mathf.Max(.01f,bounds.size.y);
+            slot.localScale = Vector3.one * scale;
+            slot.localPosition = new Vector3(-bounds.center.x,-bounds.min.y,-bounds.center.z) * scale;
+            root.AddComponent<CrewMotion>().shootingCharacter = role == 2;
             var tag = new GameObject("Name tag").AddComponent<TextMesh>();
-            tag.transform.SetParent(root.transform,false); tag.transform.localPosition = new Vector3(0,height*1.2f,.15f);
+            tag.transform.SetParent(root.transform,false); tag.transform.localPosition = new Vector3(0,height*1.12f,.15f);
             tag.transform.localRotation = Quaternion.Euler(0,180,0);
             tag.text = name; tag.color = color; tag.fontSize = 38; tag.characterSize = .037f;
             tag.anchor = TextAnchor.MiddleCenter; tag.alignment = TextAlignment.Center;
@@ -465,8 +514,9 @@ namespace Driftwake.Editor
         static void AddStars(Material effect)
         {
             var random = new System.Random(731);
-            var vertices = new Vector3[960]; var indices = new int[960];
-            for (int i = 0; i < 320; i++)
+            const int starCount = 48;
+            var vertices = new Vector3[starCount*3]; var indices = new int[starCount*3];
+            for (int i = 0; i < starCount; i++)
             {
                 float y = 2*(float)random.NextDouble()-1;
                 float angle = 6.28318f*(float)random.NextDouble();

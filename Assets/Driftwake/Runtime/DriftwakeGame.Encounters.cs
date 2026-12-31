@@ -10,6 +10,7 @@ namespace Driftwake
         void TickCombat(float dt)
         {
             Command cmd = InputFor(2);
+            gunFiring.Value = !interiorGun && (cmd.held & Fire) != 0 && reload <= 0 && !overheat && ammo > 0;
             if (Automated(2) && interiorGun) { interiorGun = false; gun = GunHome; }
             if (interiorGun)
             {
@@ -24,7 +25,7 @@ namespace Driftwake
                 if ((cmd.pressed & Door) != 0 && Vector3.Distance(gun, GunHome) < .85f)
                 { interiorGun = true; gun = InteriorGate; }
             }
-            gunAim.x = Mathf.Clamp(gunAim.x + cmd.look.x * 62,-62,62);
+            gunAim.x = Mathf.Repeat(gunAim.x + cmd.look.x * 62 + 180,360) - 180;
             gunAim.y = Mathf.Clamp(gunAim.y - cmd.look.y * 62, -47,32);
             Quaternion localAim = Quaternion.Euler(gunAim.y,interiorGun ? gunAim.x : 180 + gunAim.x,0);
             gunFacing.Value = localAim;

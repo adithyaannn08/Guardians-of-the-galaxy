@@ -18,7 +18,7 @@ float stars(float3 d) {
     float2 jitter=float2(gh(float3(cell,31.)),gh(float3(cell,57.)))*.76+.12;
     float2 delta=frac(uv)-jitter;float aa=max(length(fwidth(uv))*.34,.055);
     float rad=.045+.10*pow(h,7.);float r=length(delta);
-    return (1.-smoothstep(rad,rad+aa,r))*step(.87,h)*(.25+.75*h);
+    return (1.-smoothstep(rad,rad+aa,r))*step(.985,h)*(.25+.75*h);
 }
 float3 sun(float3 d,float3 axis,float3 col,float radius){float q=length(d-normalize(axis))/radius;
     return col*(3.*(1.-smoothstep(.92,1.06,q))+.30*exp(-q*.30)+.13*exp(-q*.075));}

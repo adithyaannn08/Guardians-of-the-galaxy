@@ -21,8 +21,9 @@ namespace Driftwake
         Camera feedCamera, cockpitCamera;
         LineRenderer tether;
         Transform[] engines;
-        const float CockpitMouseDegreesPerPixel = .18f;
+        const float CockpitMouseDegreesPerPixel = .42f;
         readonly Vector2[] cockpitLook = new Vector2[2];
+        readonly CrewMotion[] crewMotion = new CrewMotion[4];
         float sproutViewYaw, sproutViewPitch;
         Light[] engineLights;
         MaterialPropertyBlock engineVolumeBlock;
@@ -88,6 +89,7 @@ namespace Driftwake
                 crewViews[i].SetActive(false);
                 crewRenderers[i] = crewViews[i].GetComponentsInChildren<Renderer>(true);
                 crewTags[i] = crewViews[i].GetComponentInChildren<TextMesh>();
+                crewMotion[i] = crewViews[i].GetComponent<CrewMotion>();
                 foreach (var renderer in crewRenderers[i]) renderer.gameObject.layer = i == 2 ? 9 : 8;
             }
             engines = new[] { Find(hull,"Engine_Glow_Core_L"), Find(hull,"Engine_Glow_Core_R") };
@@ -335,6 +337,8 @@ namespace Driftwake
             crewViews[2].transform.SetPositionAndRotation(gunInside.Value ? cabin.TransformPoint(smoothGun) : hull.TransformPoint(smoothGun),
                 gunInside.Value ? Quaternion.Euler(0,gunFacing.Value.eulerAngles.y,0) : hull.rotation * gunFacing.Value);
             crewViews[3].transform.SetPositionAndRotation(cabin.TransformPoint(smoothSprout),sproutFacing.Value);
+            for (int i = 0; i < 4; i++)
+                if (crewMotion[i]) crewMotion[i].Tick(i == 2 && gunFiring.Value);
             for (int i = 0; i < crewViews.Length; i++)
                 crewViews[i].layer = i == 2 && !gunInside.Value ? 9 : 8;
             foreach (var renderer in crewRenderers[2]) renderer.gameObject.layer = gunInside.Value ? 8 : 9;

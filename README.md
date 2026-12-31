@@ -1,5 +1,11 @@
 # Driftwake
 
+## v0.4 controls and characters
+
+Select **Solo practice**, then choose Pilot, Navigator, Draxx or Sprout. Press **Tab** during solo flight to switch roles. Pilot and Navigator controls appear on their HUDs. Draxx can turn through a full circle with the mouse. Sprout sees the four keys for a nearby electrical fault and the current key is highlighted.
+
+The imported character models use Woody for Pilot, Jackety for Navigator, Baldy for Draxx and Raccony for Sprout. They use idle and walk clips, with the shoot clip on Baldy while firing. The cabin includes collision boxes for the walls, ceiling and chairs. Use **Driftwake > Validate Crew Animations** to check imported clips after rebuilding scenes.
+
 A four-role co-op survival game for Windows and Unity. The crew flies one ship through a fast asteroid chase, fights rear attackers, and keeps the deck systems working while the hull takes damage. The host runs the simulation and the other players send role inputs.
 
 ## v0.1 chase

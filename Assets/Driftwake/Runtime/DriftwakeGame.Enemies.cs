@@ -84,19 +84,19 @@ namespace Driftwake
                     case 1: // Crimson closes in and fires often.
                         target = new Vector3(Mathf.Sin(clock * .42f + phaseOffset) * 7,
                             Mathf.Cos(clock * .5f + phaseOffset) * 3,-17);
-                        speed = 25;
+                        speed = 11;
                         break;
                     case 2: // Emerald holds a four-ship box around the stern.
                         int cell = i % 4;
                         target = new Vector3((cell % 2 == 0 ? -1 : 1) * 10,
                             (cell < 2 ? -1 : 1) * 6,-32);
-                        speed = 19;
+                        speed = 8;
                         break;
                     default: // Gold zigzags across all three axes.
                         target = new Vector3(Mathf.Sin(clock * 2.6f + phaseOffset) * 21,
                             Mathf.Sin(clock * 1.85f + phaseOffset) * 9,
                             -29 + Mathf.Sin(clock * 1.2f + phaseOffset) * 8);
-                        speed = 31;
+                        speed = 14;
                         break;
                 }
                 Vector3 previous = enemy.position;

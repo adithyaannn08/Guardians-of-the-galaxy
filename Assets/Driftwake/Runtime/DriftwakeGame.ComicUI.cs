@@ -4,6 +4,7 @@ namespace Driftwake
 {
     public sealed partial class DriftwakeGame
     {
+        bool soloPicker;
         static class Ink
         {
             public static Texture2D rail, dark, red, white, burst;
@@ -158,7 +159,16 @@ namespace Driftwake
             }
             else if(!net.IsListening)
             {
-                if(ComicButton(new Rect(75,268,620,82),"SOLO PRACTICE",true)) _=Connect(true,false,true);
+                if (soloPicker)
+                {
+                    ComicText(new Rect(95,258,550,40),"CHOOSE YOUR SOLO ROLE",Ink.body,Color.white);
+                    for (int i = 0; i < 4; i++)
+                        if (ComicButton(new Rect(75,310+i*85,620,76),Roles[i],true))
+                        { soloPicker=false; _=Connect(true,false,true,i); }
+                    if (ComicButton(new Rect(75,660,620,65),"BACK")) soloPicker=false;
+                    return;
+                }
+                if(ComicButton(new Rect(75,268,620,82),"SOLO PRACTICE",true)) soloPicker=true;
                 if(ComicButton(new Rect(75,360,300,62),"LAN")) connectionTab=0;
                 if(ComicButton(new Rect(390,360,305,62),"RELAY")) connectionTab=1;
                 Plate(new Rect(75,432,620,205),Ink.dark);
@@ -249,6 +259,14 @@ namespace Driftwake
                 Plate(new Rect(30,292,390,48),Ink.dark);
                 ComicText(new Rect(48,292,355,48),"DODGE  /  "+direction,Ink.body,Color.white,true);
             }
+            if (role < 2)
+            {
+                Plate(new Rect(30,350,480,78),Ink.dark);
+                ComicText(new Rect(45,352,455,36),role == 0 ? "A / D  DODGE LEFT / RIGHT" :
+                    "UP / DOWN  DODGE VERTICALLY",Ink.small,Color.white);
+                ComicText(new Rect(45,390,455,36),role == 0 ? "W  THROTTLE UP   SHIFT  BOOST" :
+                    "S  THROTTLE DOWN",Ink.small,Color.white);
+            }
             if (role == 2)
             {
                 Plate(new Rect(30,292,390,48),Ink.dark);
@@ -260,6 +278,16 @@ namespace Driftwake
             {
                 Plate(new Rect(30,292,390,48),Ink.dark);
                 ComicText(new Rect(48,292,355,48),$"REPAIR SITE {repairSite.Value+1}   {repairReadout.Value*100:0}%",Ink.small,Color.white);
+                if (faults[repairSite.Value] == 2)
+                {
+                    int site = repairSite.Value;
+                    string sequence = "";
+                    for (int i = 0; i < 4; i++)
+                        sequence += (i == wireStep.Value ? "[" : "") +
+                            (WireStartsLeft(site,i) ? "Q" : "E") + (i == wireStep.Value ? "] " : " ");
+                    Plate(new Rect(30,345,450,55),Ink.dark);
+                    ComicText(new Rect(48,345,410,55),"RECONNECT  " + sequence,Ink.body,Color.white);
+                }
             }
             if(role==2 && !gunInside.Value)
             {

@@ -57,6 +57,7 @@ namespace Driftwake
         readonly NetworkVariable<Vector3> sproutPosition = new(), gunPosition = new();
         readonly NetworkVariable<Quaternion> sproutFacing = new(), gunFacing = new();
         readonly NetworkVariable<bool> gunInside = new(), overheatedReadout = new();
+        readonly NetworkVariable<bool> gunFiring = new();
         readonly Body[] states = new Body[Total];
         readonly Vector3[] velocities = new Vector3[Total];
         readonly float[] life = new float[Total], faultAge = new float[FaultSites.Length];
@@ -141,10 +142,10 @@ namespace Driftwake
                 if (cockpitView) ApplyCockpitMouseDelta(role,delta);
                 else if (role == 3)
                 {
-                    sproutViewYaw = Mathf.Repeat(sproutViewYaw + delta.x * .18f,360);
-                    sproutViewPitch = Mathf.Clamp(sproutViewPitch - delta.y * .16f,-66,66);
+                    sproutViewYaw = Mathf.Repeat(sproutViewYaw + delta.x * .42f,360);
+                    sproutViewPitch = Mathf.Clamp(sproutViewPitch - delta.y * .38f,-66,66);
                 }
-                else lookSum += delta * .0019f;
+                else lookSum += delta * .0045f;
             }
             if (role == 3)
             {
