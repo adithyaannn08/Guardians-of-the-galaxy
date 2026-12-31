@@ -1,0 +1,16 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Builds/
+/Releases/
+/Assets/AkiDevCat/
+/Assets/AkiDevCat.meta
+/Assets/Houidisoft technology/
+/Assets/Houidisoft technology.meta
+/Assets/Toby Fredson/
+/Assets/Toby Fredson.meta
+/ShipSource/
+*.csproj
+*.sln
