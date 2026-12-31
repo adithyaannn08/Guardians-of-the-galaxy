@@ -233,6 +233,7 @@ namespace Driftwake
 
         void Update()
         {
+            UpdateDisplayMode();
             UpdateIntro();
             if (net.IsClient && !net.IsConnectedClient && !net.IsServer && Time.realtimeSinceStartup > connectionDeadline)
             {
@@ -250,6 +251,26 @@ namespace Driftwake
             if (IsSpawned && phase.Value == 1) ReadInput();
             else SetPointer(false);
             Present();
+        }
+
+        int windowWidth = 1280, windowHeight = 720;
+
+        void UpdateDisplayMode()
+        {
+#if UNITY_STANDALONE
+            bool windowed = Screen.fullScreenMode == FullScreenMode.Windowed;
+            if (windowed && Screen.width > 0 && Screen.height > 0)
+            {
+                windowWidth = Screen.width;
+                windowHeight = Screen.height;
+            }
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f11Key.wasPressedThisFrame)
+            {
+                if (windowed) Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+                else Screen.SetResolution(windowWidth, windowHeight, FullScreenMode.Windowed);
+            }
+#endif
         }
     }
 }

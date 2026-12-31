@@ -64,6 +64,10 @@ Pick distinct roles in the lobby, then have the host select **Launch**. Each dis
 
 ## Controls
 
+**F11** toggles borderless fullscreen and windowed mode in the Windows player. The game starts in a resizable window.
+
+Sprout uses Woody’s original procedural bark, growth-ring and leaf textures. The generated PNGs are in `Assets/Driftwake/Textures`. To regenerate them, run `python Tools/generate_woody_textures.py` with NumPy and Pillow installed, then choose **Driftwake > Build Scenes**.
+
 | Role | Controls |
 | --- | --- |
 | **Pilot** | Left cockpit seat. **A/D** dodge horizontally. Hold **W** to raise the shared throttle. **Shift** boosts. |

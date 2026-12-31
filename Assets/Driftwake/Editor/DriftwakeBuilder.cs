@@ -55,6 +55,11 @@ namespace Driftwake.Editor
             QualitySettings.shadowDistance = 25;
             PlayerSettings.productName = "Driftwake";
             PlayerSettings.companyName = "Driftwake";
+            PlayerSettings.bundleVersion = "0.6";
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.runInBackground = true;
             var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
             var input = settings.FindProperty("activeInputHandler");
@@ -186,8 +191,29 @@ namespace Driftwake.Editor
 
         public static void ValidateAndBuildWindows()
         {
+            ValidateWoodyTextures();
             ValidateCrewAnimations();
             BuildWindows();
+        }
+
+        public static void BuildFinalWindows()
+        {
+            BuildScenes();
+            ValidateAndBuildWindows();
+        }
+
+        static void ValidateWoodyTextures()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Generated + "/SPROUT.prefab");
+            if (!prefab) throw new InvalidOperationException("Missing Sprout prefab.");
+            var found = new System.Collections.Generic.HashSet<string>();
+            foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(true))
+            foreach (var material in renderer.sharedMaterials)
+                if (material && material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap"))
+                    found.Add(material.name);
+            foreach (string name in new[] { "Woody Bark", "Woody Rings", "Woody Leaves" })
+                if (!found.Contains(name)) throw new InvalidOperationException("Missing textured Woody material: " + name);
+            Debug.Log("DRIFTWAKE_WOODY_TEXTURES_PASS");
         }
 
         [MenuItem("Driftwake/Build Windows Player")]
@@ -484,6 +510,7 @@ namespace Driftwake.Editor
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(model,slot);
             var renderers = instance.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0) throw new InvalidOperationException("Character has no renderers: " + name);
+            if (role == 3) ApplyWoodyTextures(renderers);
             Bounds bounds = renderers[0].bounds;
             foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
             float height = role == 3 ? .56f : 1.16f;
@@ -499,6 +526,49 @@ namespace Driftwake.Editor
             var prefab = PrefabUtility.SaveAsPrefabAsset(root,Generated+"/"+name+".prefab");
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        static void ApplyWoodyTextures(Renderer[] renderers)
+        {
+            Material CreateWoodyMaterial(string name, string textureName, float smoothness)
+            {
+                string path = Generated + "/" + name + ".mat";
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/" + textureName + ".png");
+                if (!texture) throw new InvalidOperationException("Missing Woody texture: " + textureName);
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!material)
+                {
+                    material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    AssetDatabase.CreateAsset(material, path);
+                }
+                material.SetTexture("_BaseMap", texture);
+                material.SetColor("_BaseColor", Color.white);
+                material.SetFloat("_Smoothness", smoothness);
+                material.SetFloat("_Metallic", 0);
+                material.SetFloat("_Cull", 0);
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+
+            var bark = CreateWoodyMaterial("Woody Bark", "WoodyBark", .22f);
+            var rings = CreateWoodyMaterial("Woody Rings", "WoodyRings", .25f);
+            var leaves = CreateWoodyMaterial("Woody Leaves", "WoodyLeaves", .32f);
+            int assigned = 0;
+            foreach (var renderer in renderers)
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (!materials[i]) continue;
+                    string name = materials[i].name;
+                    if (name.Contains("TreeBark")) { materials[i] = bark; assigned++; }
+                    else if (name.Contains("TreeRings")) { materials[i] = rings; assigned++; }
+                    else if (name.Contains("TreeLeaf")) { materials[i] = leaves; assigned++; }
+                }
+                renderer.sharedMaterials = materials;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+            if (assigned == 0) throw new InvalidOperationException("Woody material slots were not found.");
         }
 
         static GameObject Part(PrimitiveType type,Transform parent,string name,Vector3 p,Vector3 size,Material material)
