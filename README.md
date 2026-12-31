@@ -29,14 +29,16 @@ The generation menu can be rerun after source asset changes. To replace a crew m
 
 ## Source bundle
 
-`Releases/driftwake-v0.1-source.zip` contains the Unity project source: `Assets/Driftwake` with C# gameplay and editor scripts, shaders, generated scene and prefabs, and the imported GLBs; `Packages`; `ProjectSettings`; and this README. Open the extracted folder in Unity Hub with **6000.7.1f1**, import the three owned Asset Store packages in step 3, then run **Driftwake > Build Scenes** and **Driftwake > Build Windows Player**. The source bundle excludes Unity caches, Windows build output, and the raw Asset Store packages. Online Relay needs a Unity Cloud project linked in **Edit > Project Settings > Services** before building.
+`Releases/driftwake-v0.1-source.zip` contains the original v0.1 Unity project source: `Assets/Driftwake` with C# gameplay and editor scripts, shaders, generated scene and prefabs, and the imported GLBs; `Packages`; `ProjectSettings`; and this README. Open the current Git repository folder in Unity Hub with **6000.7.1f1** for the Cloud-linked source, import the three owned Asset Store packages in step 3, then run **Driftwake > Build Scenes** and **Driftwake > Build Windows Player**. The source bundle excludes Unity caches, Windows build output, and the raw Asset Store packages.
 
 ## Hosting
 
 | Mode | Host | Crew |
 | --- | --- | --- |
 | LAN | Select **Host LAN**. Default UDP port is **7777**. | Enter the host’s LAN IPv4 address and same port, then select **Join LAN**. Use `127.0.0.1` for instances on the host machine. |
-| Relay | Link the project to a Unity Cloud project in **Edit > Project Settings > Services**. Enable Unity Authentication and Relay for that project. Select **Host Relay** and copy the code. | Run a build linked to the same Unity Cloud project. Enter the host’s code and select **Join Relay**. |
+| Relay | Use the Cloud-linked project on `main` (Unity Cloud project `4cd3ff9b-f6bd-45db-a862-7b09b8afd9e6`). Select **Host Relay** and copy the code. | Run a build linked to the same Unity Cloud project. Enter the host’s code and select **Join Relay**. |
+
+The linked Unity Cloud project is **Driftwake** in the **adithyankbinilkumar** organization, using the **production** environment. Authentication signs players in anonymously when they host or join through Relay. No external identity provider is required for this flow. The Unity Dashboard has [project settings](https://cloud.unity.com/organizations/13470020636029/projects/4cd3ff9b-f6bd-45db-a862-7b09b8afd9e6/settings), [Authentication](https://cloud.unity.com/organizations/13470020636029/projects/4cd3ff9b-f6bd-45db-a862-7b09b8afd9e6/player-authentication/identity-providers), and [Relay](https://cloud.unity.com/organizations/13470020636029/projects/4cd3ff9b-f6bd-45db-a862-7b09b8afd9e6/environments/cbc42cf8-93fb-40b4-a96a-70b378d6629d/relay/overview). Teammates who need Dashboard configuration access must be added to the organization by its owner. The original `driftwake-v0.1` release executable was built before this Cloud link; build a new player from the current source for Relay testing.
 
 Pick distinct roles in the lobby, then have the host select **Launch**. Each disconnected player’s slot is reserved while the host stays online. Use **Disconnect** and rejoin from the same running game instance to reclaim the slot. Reopening the app creates a new identity. Ending the host session ends the run. If a Windows Firewall prompt appears for LAN on a trusted private network, allow private-network access.
 
@@ -58,7 +60,7 @@ Fires spread and slowly damage the hull. Fire and wires also degrade engines, gy
 2. Enter Play Mode for the scenario and wait for the three additional editor instances to load. In the main editor, select **Host LAN**, then **Pilot**. In each virtual player set `127.0.0.1` and port `7777`, select **Join LAN**, and choose **Navigator**, **Draxx**, and **Sprout**. Launch from the host.
 3. Raise throttle with the pilot and lower it with the navigator. Use both dodge axes and check that both cockpit views show the same inbound rocks. Verify that Draxx fires aft, overheats, reloads, walks the tether points, and transfers through the airlock. Verify the minimap tracks the interior crew and faults. Destroy all ships in a wave and check that another wave appears, never exceeding ten ships. Check crimson closing, gold zigzagging, and emerald four-ship formations.
 4. As Sprout, try a service passage, jump, extinguish a fire, reconnect wires, and watch the exterior feed. On all views verify hull, system losses, asteroid dodges, and repairs agree. Disconnect one client and rejoin from the same virtual instance to check role reservation.
-5. Let the ship take damage until hull drops to zero, verify the summary on all four views, and restart from the host. Inspect each Console. To test Relay separately, repeat steps 2–5 with a linked Cloud project and a Relay code.
+5. Let the ship take damage until hull drops to zero, verify the summary on all four views, and restart from the host. Inspect each Console. To test Relay separately, repeat steps 2–5 using **Host Relay** and **Join Relay** with the displayed code.
 6. On the target laptop, profile a Windows build during a dense asteroid run using **Window > Analysis > Profiler**. Check CPU and GPU frame times against the 16.7 ms budget at the resolution you plan to play. Virtual editor players add overhead, so use the Windows build for the performance target.
 
 ## Assets
@@ -80,7 +82,7 @@ The enemy models are imported from the requested repository. Their movement, fir
 
 - Unity 6000.7.1f1 imported all five GLBs and generated the scene. The imported pilot and navigator anchors are at X = -1.42 and +1.42. The airlock is aft at Z = -6.42 in cabin coordinates. Both engine markers are aft at Z = -3.91 in hull coordinates.
 - The solo Play Mode smoke test reached the first enemy wave and random fault and checked hull loss. The automated four-editor LAN scenario checked distinct role selection, shared flight and weapon state, Sprout movement, Sprout's reserved role after reconnect, and host restart after hull loss.
-- The batch Multiplayer Play Mode runner logged a Unity `CloneEditorRunNode.StopPlayer` exception while stopping the virtual editors after the gameplay checks. Relay over the internet, manual play feel and cabin route coverage, and the 60 fps target still need the interactive checks above.
+- The batch Multiplayer Play Mode runner logged a Unity `CloneEditorRunNode.StopPlayer` exception while stopping the virtual editors after the gameplay checks. In the linked Unity Editor, **Host Relay** successfully signed in and returned a join code. Relay joining from a second machine, manual play feel and cabin route coverage, and the 60 fps target still need the interactive checks above.
 - The Windows x64 player built successfully into `Builds/Windows` and passed a Direct3D 11 startup check. Keep the full folder together when launching or copying it.
 
 
